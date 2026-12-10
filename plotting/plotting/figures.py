@@ -1,0 +1,212 @@
+from abc import abstractmethod
+from dataclasses import dataclass
+
+import matplotlib.pyplot as plt
+
+from .plot_style import reset_property_cycler
+
+
+@dataclass
+class Line:
+    x_data: list[float]
+    y_data: list[float]
+    label: str
+    marker: None = ""  # Set to None to create with marker
+    linestyle: None = None  # Set to "" to remove line
+
+
+class GeneralFigure:
+    def __post_init__(self):
+        self.create_figure_and_axis()
+        self.plot_data()
+        self.format_ticks()
+        self.format_labels()
+        self.format_legend()
+        self.fig.tight_layout()
+
+    @abstractmethod
+    def create_figure_and_axis(self):
+        ...
+
+    @abstractmethod
+    def plot_data(self):
+        ...
+
+    @abstractmethod
+    def format_ticks(self):
+        ...
+
+    @abstractmethod
+    def format_labels(self):
+        ...
+
+    @abstractmethod
+    def format_legend(self):
+        ...
+
+    def show(self):
+        plt.show()
+
+
+@dataclass
+class SingleFigure(GeneralFigure):
+    data: list[Line]
+    x_label: str
+    y_label: str
+    x_ticks: list[float] = None
+    y_ticks: list[float] = None
+    x_labels: list[str] = None
+    y_labels: list[str] = None
+
+    def __post_init__(self):
+        if not isinstance(self.data, list):
+            self.data = [self.data]
+        return super().__post_init__()
+
+    def create_figure_and_axis(self):
+        self.fig = plt.figure()
+        self.ax1 = self.fig.add_subplot(111)
+        self.ax = [self.ax1]
+        return self.fig, self.ax
+
+    def plot_data(self):
+        self.plots = [
+            self.ax1.plot(
+                line.x_data,
+                line.y_data,
+                label=line.label,
+                marker=line.marker,
+                linestyle=line.linestyle,
+            )[0]
+            for line in self.data
+        ]
+        return self.plots
+
+    def add_data(self, data: list[Line], reset_cycler: bool = True):
+        """Method to add aditional data lines to the existing plot. This is
+        mostly used to compare multiple data sources, where one data source is
+        represented with the lines, whereas the other is preseneted with the
+        markers. For this the option to reset the property cycler is used to
+        have a clear comparison.
+
+        Args:
+            data (list[Line]): List of data lines
+            reset_cycler (bool): Boolean which indicicates whether the
+            property cycler is to be reset. Defaults to true.
+        """
+        if reset_cycler:
+            reset_property_cycler()
+        for line in data:
+            self.plots.append(
+                self.ax1.plot(
+                    line.x_data,
+                    line.y_data,
+                    label=line.label,
+                    marker=line.marker,
+                    linestyle=line.linestyle,
+                )[0]
+            )
+
+    def create_legend(self, lables: list[str]):
+        """Method to create a legend of markers and lines for the given labels.
+
+        This is mosltu used when data is compared, where on e data line is
+        represented by the lines, while the other data source is presented with
+        the markers. This way the legend can combine both data lines.
+
+        Args:
+            lables (list[str]): List with names for the labels.
+        """
+        reset_property_cycler()
+        plots = [
+            self.ax1.plot(list(), list(), marker=None, label=label)[0]
+            for label in lables
+        ]
+        labs = [l.get_label() for l in plots]
+        self.ax1.legend(plots, labs)
+
+    def format_ticks(self, x_ticks: list=None, y_ticks: list=None, x_labels: list = None, y_labels: list = None):
+        # Update ticks if provided
+        self.x_ticks = x_ticks if x_ticks is not None else self.x_ticks
+        self.y_ticks = y_ticks if y_ticks is not None else self.y_ticks
+        self.x_labels = x_labels if x_labels is not None else self.x_labels
+        self.y_labels = y_labels if y_labels is not None else self.y_labels
+
+        if self.x_ticks is not None:
+            self.ax1.set_xlim((self.x_ticks[0], self.x_ticks[-1]))
+            self.ax1.set_xticks(self.x_ticks, self.x_labels)
+        if self.y_ticks is not None:
+            self.ax1.set_ylim((self.y_ticks[0], self.y_ticks[-1]))
+            self.ax1.set_yticks(self.y_ticks)
+        if self.x_labels is not None:
+            self.ax1.set_xticklabels(self.x_labels)
+        if self.y_labels is not None:
+            self.ax1.set_xticklabels(self.y_labels)
+
+        self.ax1.grid(linestyle="-", color="tab:gray")
+
+    def format_labels(self):
+        self.ax1.set_xlabel(self.x_label)
+        self.ax1.set_ylabel(self.y_label)
+
+    def format_legend(self):
+        if len(self.plots) == 1: return None
+        labs = [l.get_label() for l in self.plots]
+        self.ax1.legend(self.plots, labs, loc=0)
+        # self.ax1.legend(loc='lower left', bbox_to_anchor=(1, 0.2), ncol=2)
+
+
+@dataclass
+class TwinXFigure(GeneralFigure):
+    data: list[list[Line]]
+    x_label: str
+    y_labels: list[str]
+    x_ticks: list[float] = None
+    y_ticks: list[list[float]] = None
+
+    def create_figure_and_axis(self):
+        self.fig = plt.figure()
+        self.ax1 = self.fig.add_subplot(111)
+        self.ax2 = self.ax1.twinx()
+        self.ax2._get_lines.prop_cycler = self.ax1._get_lines.prop_cycler
+        self.ax = [self.ax1, self.ax2]
+        return self.fig, self.ax
+
+    def plot_data(self):
+        self.plots = [
+            ax.plot(line.x_data, line.y_data, label=line.label, marker=line.marker)[0]
+            for ax, ax_data in zip(self.ax, self.data)
+            for line in ax_data
+        ]
+
+    def format_labels(self):
+        self.ax1.set_xlabel(self.x_label)
+        for ax, label in zip(self.ax, self.y_labels):
+            ax.set_ylabel(label)
+        self.fig.tight_layout()
+
+    def format_legend(self):
+        labs = [l.get_label() for l in self.plots]
+        self.ax1.legend(self.plots, labs, loc=0)
+
+    def format_ticks(self):
+        if self.x_ticks is not None:
+            self.ax1.set_xlim((self.x_ticks[0], self.x_ticks[-1]))
+            self.ax1.set_xticks(self.x_ticks)
+        if self.y_ticks is not None:
+            for ax, y_ticks in zip(self.ax, self.y_ticks):
+                if y_ticks is not None:
+                    ax.set_ylim((y_ticks[0], y_ticks[-1]))
+                    ax.set_yticks(y_ticks)
+        self.ax1.grid()
+
+
+def main():
+    pass
+
+
+if __name__ == "__main__":
+    main()
+
+
+# End

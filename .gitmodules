@@ -1,0 +1,3 @@
+[submodule "clt"]
+	path = clt
+	url = https://github.com/victorpoorte/classical_laminate_theory.git

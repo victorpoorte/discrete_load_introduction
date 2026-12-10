@@ -1,0 +1,25 @@
+# Abaqus generated model files
+*.inp
+*.prt
+
+# Abaqus simulation results
+*.odb
+*.sim
+*.res
+*.dat
+*.sta
+*.msg
+*.com
+*.lck
+*.023
+*.abq
+*.pac
+*.sel
+*.log
+
+# Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store

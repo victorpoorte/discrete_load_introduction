@@ -1,0 +1,47 @@
+{
+  "load": {
+    "discrete": 50000.0
+  }, 
+  "cylinder_settings": {
+    "rotation_loading_edge_BC": false, 
+    "revolved_symmetry_BC": false
+  }, 
+  "load_configuration": {
+    "load_introduction_angle": 0.2, 
+    "load_introduction_width": 50.0, 
+    "number_of_loading_points": 5
+  }, 
+  "geometry": {
+    "width": 314.16, 
+    "length": 1000.0, 
+    "radius": 250.0
+  }, 
+  "laminate": {
+    "laminate_orientations": [
+      45, 
+      0, 
+      45
+    ], 
+    "ply_thickness": 0.1905
+  }, 
+  "material": {
+    "name": "Material", 
+    "v12": 0.05, 
+    "E1": 73100.0, 
+    "G23": 5170.0, 
+    "G13": 5170.0, 
+    "G12": 5170.0, 
+    "E2": 73100.0
+  }, 
+  "data_extraction": {
+    "transverse_extraction_location": 800.0
+  }, 
+  "mesh": {
+    "transition_length": 125.0, 
+    "section_length": 125.0, 
+    "sizes": [
+      0.5, 
+      5
+    ]
+  }
+}

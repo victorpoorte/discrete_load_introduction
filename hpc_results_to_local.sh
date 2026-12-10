@@ -1,0 +1,1 @@
+rsync -r -P vkpoorte@hpc12.tudelft.net:/home/vkpoorte/discrete_loaded_cylinder/results .
